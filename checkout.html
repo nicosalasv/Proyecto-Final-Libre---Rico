@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <title>Checkout - Libre & Rico</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://kit.fontawesome.com/a2e0b7d4f3.js" crossorigin="anonymous"></script>
+
+    <style>
+        body { background: #f8f9fa; color: #212529; }
+        .navbar { background-color: #007bff; }
+        .navbar a, .navbar-brand { color: white !important; }
+        .checkout-card { border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .product-item { border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 10px; }
+        .btn-custom { background: #a7611b; color: white; border: none; }
+        .btn-custom:hover { background: #0b7dda; color: white; }
+    </style>
+</head>
+<body>
+<div id="top"></div>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="Libre&Rico.html">
+            <img src="fotos/logo.png" alt="Logo" width="45"> Libre & Rico
+        </a>
+        <span class="navbar-text ms-auto">
+            🛒 Carrito de Compra
+        </span>
+    </div>
+</nav>
+
+<div class="container my-5">
+    <h1 class="mb-4 text-center">Proceso de Pago</h1>
+    <div class="row">
+
+        <div class="col-lg-8">
+            <div class="checkout-card bg-white p-4 mb-4">
+                
+                <ul class="nav nav-pills nav-fill mb-4" id="checkoutTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="direccion-tab" data-bs-toggle="tab" data-bs-target="#direccion" type="button" role="tab">1. Dirección y Despacho</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="pago-tab" data-bs-toggle="tab" data-bs-target="#pago" type="button" role="tab" disabled>2. Pago</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    
+                    <div class="tab-pane fade show active" id="direccion" role="tabpanel">
+                        <h5 class="mb-3">Añade dirección para el despacho:</h5>
+                        <form id="direccionForm">
+                            <div class="mb-3">
+                                <label for="calle" class="form-label">Calle y Número</label>
+                                <input type="text" class="form-control" id="calle" placeholder="Ej: Av. Principal 123" required>
+                                <div class="form-text text-danger">⚠️ Debe ingresar la calle seguido del número (Ej: Calle 123).</div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="comuna" class="form-label">Comuna</label>
+                                    <select class="form-select" id="comuna" required>
+                                        <option value="">Seleccione Comuna</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="region" class="form-label">Región</label>
+                                    <select class="form-select" id="region" required>
+                                        <option value="">Seleccione Región</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <h6 class="mt-4">Días y Horas Disponibles para Despacho:</h6>
+                            <div class="mb-3">
+                                <label for="fechaDespacho" class="form-label">Selecciona Día</label>
+                                <select class="form-select" id="fechaDespacho" required>
+                                    <option value="">Selecciona una opción</option>
+                                    <option value="lunes">Lunes 10/06 (10:00 - 18:00)</option>
+                                    <option value="martes">Martes 11/06 (10:00 - 18:00)</option>
+                                    <option value="miercoles">Miércoles 12/06 (10:00 - 18:00)</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn btn-success w-100 mt-4">Continuar al Pago</button>
+                        </form>
+                    </div>
+
+                    <div class="tab-pane fade" id="pago" role="tabpanel">
+                        <h5 class="mb-3">Completar pago:</h5>
+                        
+                        <div class="d-flex mb-4">
+                            <button class="btn btn-outline-primary w-50 me-2" onclick="selectPayment('transferencia')">Transferencia</button>
+                            <button class="btn btn-outline-primary w-50" onclick="selectPayment('online')">Pago en Línea</button>
+                        </div>
+
+                        <div id="payment-details" class="card p-3 d-none"></div>
+
+                        <button class="btn btn-custom w-100 mt-4 d-none" id="btnPagar" onclick="processPayment()">Pagar $0 CLP</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="checkout-card bg-white p-4">
+                <h5 class="mb-3">Resumen de tu Pedido</h5>
+                
+                <div id="checkout-cart-summary">
+                    <p class="text-center text-muted">Cargando resumen del carrito...</p>
+                </div>
+                
+                <hr>
+                <div class="d-flex justify-content-between fw-bold fs-5">
+                    <span>TOTAL:</span>
+                    <span id="checkout-total">$0 CLP</span>
+                </div>
+                
+                <h6 class="mt-4">Agregar otros productos:</h6>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="window.location.href='catalogo.html'">Volver al Catálogo</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const comunasChile = [
+        "Algarrobo", "Alhué", "Alto Biobío", "Alto del Carmen", "Alto Hospicio", "Ancud", "Andacollo", 
+        "Angol", "Antártica", "Antofagasta", "Arauco", "Arica", "Buin", "Bulnes", "Cabildo", 
+        "Cabo de Hornos", "Cabrero", "Calama", "Calbuco", "Caldera", "Calle Larga", "Camarones", 
+        "Camiña", "Canela", "Cañete", "Carahue", "Cartagena", "Casablanca", "Castro", "Catemu", 
+        "Cauquenes", "Cerrillos", "Cerro Navia", "Chaitén", "Chañaral", "Chépica", "Chillán", 
+        "Chillán Viejo", "Chimbarongo", "Cholchol", "Chonchi", "Cisnes", "Cobquecura", "Cochamó", 
+        "Cochrane", "Codegua", "Coelemu", "Coihueco", "Coinco", "Colbún", "Colchane", "Colina", 
+        "Collipulli", "Coltauco", "Combarbalá", "Concepción", "Conchalí", "Concón", "Constitución", 
+        "Contulmo", "Copiapó", "Coquimbo", "Corral", "Coronel", "Coyhaique", "Cunco", "Curacautín", 
+        "Curacaví", "Curepto", "Curicó", "Dalcahue", "Diego de Almagro", "Doñihue", "El Bosque", 
+        "El Carmen", "El Monte", "El Quisco", "El Tabo", "Empedrado", "Ercilla", "Estación Central", 
+        "Florida", "Freire", "Freirina", "Fresia", "Frutillar", "Futaleufú", "Futrono", "Galvarino", 
+        "General Lagos", "Gorbea", "Graneros", "Guaitecas", "Hijuelas", "Hualaihué", "Hualañé", 
+        "Hualpén", "Hualqui", "Huara", "Huasco", "Huechuraba", "Illapel", "Independencia", "Iquique", 
+        "Isla de Maipo", "Isla de Pascua", "Juan Fernández", "La Calera", "La Cisterna", "La Cruz", 
+        "La Estrella", "La Florida", "La Granja", "La Higuera", "La Ligua", "La Pintana", "La Reina", 
+        "La Serena", "La Unión", "Lago Ranco", "Laguna Blanca", "Laja", "Lampa", "Lautaro", "Lebu", 
+        "Licantén", "Limache", "Linares", "Litueche", "Llaillay", "Lanco", "Lolol", "Loncoche", 
+        "Longaví", "Lonquimay", "Los Álamos", "Los Andes", "Los Ángeles", "Los Lagos", "Los Muermos", 
+        "Los Sauces", "Los Vilos", "Lota", "Lumaco", "Machalí", "Macul", "Máfil", "Maipú", "Malloa", 
+        "Marchigüe", "María Elena", "María Pinto", "Mariquina", "Maule", "Maullín", "Mejillones", 
+        "Melipeuco", "Melipilla", "Molina", "Monte Patria", "Mostazal", "Mulchén", "Nacimiento", 
+        "Nancagua", "Natales", "Navidad", "Negrete", "Ninhue", "Ñiquén", "Nogales", "Nueva Imperial", 
+        "Ñuñoa", "Olivar", "Ollagüe", "Olmué", "Osorno", "Ovalle", "Padre Hurtado", "Padre Las Casas", 
+        "Paiguano", "Paillaco", "Paine", "Palena", "Panguipulli", "Papudo", "Parral", "Pedro Aguirre Cerda", 
+        "Pelarco", "Pelluhue", "Pemuco", "Peñaflor", "Peñalolén", "Peralillo", "Perquenco", "Petorca", 
+        "Peumo", "Pica", "Pichidegua", "Pichilemu", "Pinto", "Pirque", "Pitrufquén", "Placilla", 
+        "Portezuelo", "Porvenir", "Pozo Almonte", "Prat", "Providencia", "Puchuncaví", "Pucón", 
+        "Pudahuel", "Puente Alto", "Puerto Montt", "Puerto Octay", "Puerto Varas", "Pumanque", 
+        "Punitaqui", "Punta Arenas", "Purranque", "Putre", "Puyehue", "Quellón", "Quemchi", 
+        "Quilaco", "Quilicura", "Quilleco", "Quillón", "Quillota", "Quilpué", "Quinchao", 
+        "Quinta de Tilcoco", "Quinta Normal", "Quintero", "Quirihue"
+    ];
+
+    const regionesChile = [
+        "Región de Arica y Parinacota (XV)", "Región de Tarapacá (I)", "Región de Antofagasta (II)", 
+        "Región de Atacama (III)", "Región de Coquimbo (IV)", "Región de Valparaíso (V)", 
+        "Región Metropolitana de Santiago (RM)", "Región del Libertador General Bernardo O’Higgins (VI)", 
+        "Región del Maule (VII)", "Región de Ñuble (XVI)", "Región del Biobío (VIII)", 
+        "Región de La Araucanía (IX)", "Región de Los Ríos (XIV)", "Región de Los Lagos (X)", 
+        "Región de Aysén del General Carlos Ibáñez del Campo (XI)", "Región de Magallanes y de la Antártica Chilena (XII)"
+    ];
+
+    function populateSelects() {
+        const selectComuna = document.getElementById('comuna');
+        const selectRegion = document.getElementById('region');
+        comunasChile.forEach(c => selectComuna.innerHTML += `<option>${c}</option>`);
+        regionesChile.forEach(r => selectRegion.innerHTML += `<option>${r}</option>`);
+    }
+
+    let cart = JSON.parse(localStorage.getItem('shoppingCart')) || [];
+    let totalCalculated = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    let totalFormatted = `$${totalCalculated.toLocaleString('es-CL')} CLP`;
+
+    function renderSummary() {
+        const summaryContainer = document.getElementById('checkout-cart-summary');
+        if (cart.length === 0) {
+            summaryContainer.innerHTML = '<p class="text-danger">Tu carrito está vacío.</p>';
+            document.getElementById('direccion-tab').disabled = true;
+            return;
+        }
+        summaryContainer.innerHTML = cart.map(item => `
+            <div class="product-item d-flex justify-content-between">
+                <div><strong>${item.name}</strong><br><small>${item.quantity} x $${item.price.toLocaleString('es-CL')}</small></div>
+                <span>$${(item.price * item.quantity).toLocaleString('es-CL')}</span>
+            </div>
+        `).join('');
+        document.getElementById('checkout-total').textContent = totalFormatted;
+    }
+
+    document.getElementById('direccionForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const calleInput = document.getElementById('calle').value.trim();
+        const calleValida = /^(.*?)\s+\d+/.test(calleInput);
+        if (!calleValida) {
+            alert('❌ Dirección incorrecta. Usa formato "Calle 123".');
+            return;
+        }
+
+        const pagoTabButton = document.getElementById('pago-tab');
+        pagoTabButton.disabled = false;
+        const pagoTab = new bootstrap.Tab(pagoTabButton);
+        pagoTab.show();
+    });
+
+    function selectPayment(method) {
+        const paymentDetails = document.getElementById('payment-details');
+        const btnPagar = document.getElementById('btnPagar');
+        let html = '';
+
+        if (method === 'transferencia') {
+            html = `
+                <p><strong>Detalles para Transferencia:</strong></p>
+                <p>Banco: Banco Estado</p>
+                <p>RUT: 12.345.678-9</p>
+                <p>Cuenta: 123456789</p>
+                <p>Email: pago@libre-rico.cl</p>
+                <p>Por favor, realiza la transferencia y envía el comprobante a nuestro email.</p>
+            `;
+        } else if (method === 'online') {
+            html = `
+                <p><strong>Te estás dirigiendo a PagosWebPay...</strong></p>
+                <p>Redirigiendo al portal de pago seguro.</p>
+            `;
+            setTimeout(() => {
+                alert(`🎉 Pago exitoso de ${totalFormatted}. ¡Gracias por tu compra!`);
+                localStorage.removeItem('shoppingCart');
+                window.location.href = 'libre&rico.html#top';
+            }, 3000);
+        }
+
+        paymentDetails.innerHTML = html;
+        paymentDetails.classList.remove('d-none');
+        btnPagar.classList.remove('d-none');
+        btnPagar.textContent = `Pagar ${totalFormatted}`;
+    }
+
+    function processPayment() {
+        alert(`🎉 Pago exitoso de ${totalFormatted}. ¡Gracias por tu compra!`);
+        localStorage.removeItem('shoppingCart');
+        window.location.href = 'libre&rico.html#top';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        populateSelects();
+        renderSummary();
+    });
+</script>
+
+</body>
+</html>

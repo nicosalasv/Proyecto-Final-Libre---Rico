@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte y Control de Devoluciones</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #ffffff;
+            padding-top: 40px;
+            padding-bottom: 50px;
+        }
+        .report-container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 30px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+            background-color: #f8f9fa; 
+        }
+
+        .header-row {
+            display: flex;
+            font-weight: bold;
+            color: #343a40;
+            padding: 10px 0;
+            border-radius: 5px;
+            background-color: #fce4ec; 
+            border: 1px solid #ffc1d3; 
+        }
+        .header-cell {
+            text-align: center;
+            padding: 0 10px;
+        }
+
+        .data-row {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+            cursor: pointer;
+        }
+        .data-row:last-child {
+            border-bottom: none;
+        }
+        .data-row:hover {
+            background-color: #f1f1f1;
+        }
+        .data-cell {
+            text-align: center;
+            padding: 0 10px;
+            color: #343a40;
+            flex: 1; 
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .data-cell-comentarios {
+            flex: 2; 
+            text-align: left;
+            white-space: normal;
+        }
+
+        .highlight-pending { 
+            background-color: #fbe4d8; 
+            border-left: 5px solid #e95511; 
+        }
+        .highlight-approved { 
+            background-color: #e6ffe6; 
+            border-left: 5px solid #15d86a; 
+        }
+        .highlight-rejected { 
+            background-color: #ffe8e8; 
+            border-left: 5px solid #b93434; 
+        }
+        .highlight-completed {
+            background-color: #e0f0ff;
+            border-left: 5px solid #007bff;
+        }
+
+        .col-solicitud, .col-pedido, .col-cliente, .col-fecha { flex: 1.2; }
+        .col-estado { flex: 1.5; }
+        .col-comentarios { flex: 2; }
+    </style>
+</head>
+<body>
+
+    <div class="container report-container">
+        <h2 class="mb-5 pb-3 border-bottom">Reporte y Control de Devoluciones</h2>
+
+        <div class="header-row mb-3">
+            <div class="header-cell col-solicitud">Solicitud</div>
+            <div class="header-cell col-pedido">Pedido</div>
+            <div class="header-cell col-cliente">Cliente</div>
+            <div class="header-cell col-fecha">Fecha Solicitud</div>
+            <div class="header-cell col-estado">Estado</div>
+            <div class="header-cell col-comentarios">Comentarios</div>
+        </div>
+
+        <div class="data-row highlight-pending" data-id="DEV-1001" data-status="Pendiente" data-comentarios="Esperando revisión" onclick="editDevolucion('DEV-1001')">
+            <div class="data-cell col-solicitud fw-bold">DEV-1001</div>
+            <div class="data-cell col-pedido">00001234</div>
+            <div class="data-cell col-cliente">María Pérez</div>
+            <div class="data-cell col-fecha">20/09/2025</div>
+            <div class="data-cell col-estado text-warning">Pendiente</div>
+            <div class="data-cell data-cell-comentarios text-truncate">Esperando revisión</div>
+        </div>
+
+        <div class="data-row highlight-approved" data-id="DEV-1002" data-status="Aprobado" data-comentarios="Producto devuelto y reembolsado" onclick="editDevolucion('DEV-1002')">
+            <div class="data-cell col-solicitud fw-bold">DEV-1002</div>
+            <div class="data-cell col-pedido">00001229</div>
+            <div class="data-cell col-cliente">Luis Martínez</div>
+            <div class="data-cell col-fecha">18/09/2025</div>
+            <div class="data-cell col-estado text-success">Aprobado</div>
+            <div class="data-cell data-cell-comentarios text-truncate">Producto devuelto y reembolsado</div>
+        </div>
+
+        <div class="data-row highlight-rejected" data-id="DEV-1003" data-status="Rechazado" data-comentarios="Producto no corresponde a la devolución" onclick="editDevolucion('DEV-1003')">
+            <div class="data-cell col-solicitud fw-bold">DEV-1003</div>
+            <div class="data-cell col-pedido">00001225</div>
+            <div class="data-cell col-cliente">Carmen Soto</div>
+            <div class="data-cell col-fecha">15/09/2025</div>
+            <div class="data-cell col-estado text-danger">Rechazado</div>
+            <div class="data-cell data-cell-comentarios text-truncate">Producto no corresponde a la devolución</div>
+        </div>
+        
+        <div class="data-row highlight-pending" data-id="DEV-1004" data-status="Pendiente" data-comentarios="En espera de envío del producto." onclick="editDevolucion('DEV-1004')">
+            <div class="data-cell col-solicitud fw-bold">DEV-1004</div>
+            <div class="data-cell col-pedido">00001230</div>
+            <div class="data-cell col-cliente">Andrés Naranjo</div>
+            <div class="data-cell col-fecha">21/09/2025</div>
+            <div class="data-cell col-estado text-warning">Pendiente</div>
+            <div class="data-cell data-cell-comentarios text-truncate">En espera de envío del producto.</div>
+        </div>
+
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="editModalLabel">⚙️ Gestionar Devolución <span id="modal-devolucion-id"></span></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-3">Pedido Asociado: <strong id="modal-pedido-id"></strong></p>
+                    
+                    <input type="hidden" id="hidden-devolucion-id">
+
+                    <div class="mb-3">
+                        <label for="devolucion-estado" class="form-label fw-bold">Estado:</label>
+                        <select class="form-select" id="devolucion-estado">
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="Aprobado">Aprobado</option>
+                            <option value="Rechazado">Rechazado</option>
+                            <option value="Completado">Completado</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="devolucion-comentarios" class="form-label fw-bold">Comentarios:</label>
+                        <textarea class="form-control" id="devolucion-comentarios" rows="3"></textarea>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-success" onclick="saveDevolucion()">Guardar Cambios</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        function editDevolucion(devolucionID) {
+            const row = document.querySelector(`[data-id="${devolucionID}"]`);
+            const pedidoID = row.querySelector('.col-pedido').textContent;
+            const estadoActual = row.getAttribute('data-status');
+            const comentariosActuales = row.getAttribute('data-comentarios') || row.querySelector('.data-cell-comentarios').textContent.trim();
+
+            document.getElementById('modal-devolucion-id').textContent = devolucionID;
+            document.getElementById('modal-pedido-id').textContent = pedidoID;
+            document.getElementById('hidden-devolucion-id').value = devolucionID;
+            document.getElementById('devolucion-estado').value = estadoActual;
+            document.getElementById('devolucion-comentarios').value = comentariosActuales;
+
+            const editModal = new bootstrap.Modal(document.getElementById('editModal'));
+            editModal.show();
+        }
+
+        function saveDevolucion() {
+            const devolucionID = document.getElementById('hidden-devolucion-id').value;
+            const nuevoEstado = document.getElementById('devolucion-estado').value;
+            const nuevosComentarios = document.getElementById('devolucion-comentarios').value;
+
+            const row = document.querySelector(`[data-id="${devolucionID}"]`);
+            if (!row) return;
+
+            row.setAttribute('data-status', nuevoEstado);
+            row.setAttribute('data-comentarios', nuevosComentarios);
+
+            const estadoCell = row.querySelector('.col-estado');
+            const comentariosCell = row.querySelector('.data-cell-comentarios');
+            estadoCell.textContent = nuevoEstado;
+            comentariosCell.textContent = nuevosComentarios;
+
+            row.classList.remove('highlight-pending', 'highlight-approved', 'highlight-rejected', 'highlight-completed');
+            estadoCell.classList.remove('text-warning', 'text-success', 'text-danger', 'text-primary');
+
+            if (nuevoEstado === 'Pendiente') {
+                row.classList.add('highlight-pending');
+                estadoCell.classList.add('text-warning');
+            } else if (nuevoEstado === 'Aprobado') {
+                row.classList.add('highlight-approved');
+                estadoCell.classList.add('text-success');
+            } else if (nuevoEstado === 'Rechazado') {
+                row.classList.add('highlight-rejected');
+                estadoCell.classList.add('text-danger');
+            } else if (nuevoEstado === 'Completado') {
+                row.classList.add('highlight-completed');
+                estadoCell.classList.add('text-primary');
+            }
+
+            const editModal = bootstrap.Modal.getInstance(document.getElementById('editModal'));
+            editModal.hide();
+
+            alert(`Devolución ${devolucionID} actualizada a: ${nuevoEstado}`);
+        }
+    </script>
+
+</body>
+</html>

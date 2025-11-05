@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Detallado de Inventario</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+      
+        body {
+            background-color: #ffffff; 
+            padding-top: 40px;
+            padding-bottom: 50px;
+        }
+        .inventory-container {
+            max-width: 1000px;
+            margin: auto;
+            padding: 30px;
+            border: 1px solid #000000;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+            background-color: #f8f9fa; 
+        }
+        .header-pill {
+            background-color: #fafafa; 
+            color: rgb(0, 0, 0);
+            padding: 8px 15px;
+            border-radius: 50px; 
+            font-weight: bold;
+            display: inline-block;
+            margin-right: 10px;
+        }
+        .inventory-row {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #000000;
+            font-size: 1rem;
+        }
+        .inventory-row:last-child {
+            border-bottom: none;
+        }
+        .row-item {
+            flex: 1;
+            padding: 0 5px;
+            text-align: center;
+            color: #343a40;
+        }
+        .row-item-producto {
+            flex: 1.5;
+            text-align: left;
+            font-weight: bold;
+        }
+        .input-cantidad {
+            width: 80px; 
+        }
+        .stock-disponible {
+            font-weight: bold;
+            color: #0d6efd; 
+        }
+        .stock-minimo {
+            color: #dc3545; 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container inventory-container">
+        <h2 class="mb-5 pb-3 border-bottom">Control Detallado de Inventario</h2>
+
+        <div class="d-flex mb-3">
+            <span class="header-pill row-item-producto">Producto</span>
+            <span class="header-pill row-item">Código</span>
+            <span class="header-pill row-item">Stock Disponible</span>
+            <span class="header-pill row-item">Stock Mínimo</span>
+            <span class="header-pill row-item">Proveedor</span>
+            <span class="header-pill row-item">Ubicación</span>
+            <span class="header-pill row-item input-cantidad">Actualizar Cantidad</span>
+        </div>
+
+        <div class="inventory-row" data-codigo="PNSG-001">
+            <div class="row-item row-item-producto">Pan sin Gluten</div>
+            <div class="row-item">PNSG-001</div>
+            <div class="row-item stock-disponible" id="stock-PNSG-001">70</div>
+            <div class="row-item stock-minimo">20</div>
+            <div class="row-item">Panadería Rico</div>
+            <div class="row-item">Estante 3A</div>
+            <div class="row-item input-cantidad">
+                <input type="number" class="form-control form-control-sm text-center input-cantidad" value="70" min="0" id="input-PNSG-001">
+            </div>
+        </div>
+
+        <div class="inventory-row" data-codigo="HAAR-007">
+            <div class="row-item row-item-producto">Harina de Arroz</div>
+            <div class="row-item">HAAR-007</div>
+            <div class="row-item stock-disponible" id="stock-HAAR-007">55</div>
+            <div class="row-item stock-minimo">15</div>
+            <div class="row-item">harinas habibi</div>
+            <div class="row-item">Silo 2B</div>
+            <div class="row-item input-cantidad">
+                <input type="number" class="form-control form-control-sm text-center input-cantidad" value="40" min="0" id="input-HAAR-007">
+            </div>
+        </div>
+        
+        <div class="text-center mt-5">
+            <button class="btn btn-success btn-lg" onclick="guardarCambios()">Guardar todos los cambios</button>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function guardarCambios() {
+            const cambios = [];
+            
+    
+            const stockPanInput = document.getElementById('input-PNSG-001');
+            const stockPanDisplay = document.getElementById('stock-PNSG-001');
+            
+            if (stockPanInput.value !== stockPanDisplay.textContent) {
+                 cambios.push(`Pan sin Gluten (PNSG-001): ${stockPanDisplay.textContent} -> ${stockPanInput.value}`);
+             
+                 stockPanDisplay.textContent = stockPanInput.value;
+            }
+
+     
+            const stockHarinaInput = document.getElementById('input-HAAR-007');
+            const stockHarinaDisplay = document.getElementById('stock-HAAR-007');
+
+            if (stockHarinaInput.value !== stockHarinaDisplay.textContent) {
+                 cambios.push(`Harina de Arroz (HAAR-007): ${stockHarinaDisplay.textContent} -> ${stockHarinaInput.value}`);
+           
+                 stockHarinaDisplay.textContent = stockHarinaInput.value;
+            }
+            
+            if (cambios.length > 0) {
+                alert("Cambios de inventario guardados:\n" + cambios.join("\n"));
+            } else {
+                alert("No hay cambios para guardar.");
+            }
+        }
+    </script>
+</body>
+</html>

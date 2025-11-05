@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <title>Productos Nuevos - Libre & Rico</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://kit.fontawesome.com/a2e0b7d4f3.js" crossorigin="anonymous"></script>
+
+    <style>
+        body { background: #f8f8f8; color: #080808; font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif; }
+        .navbar { background-color: #FFEDC5; }
+        .navbar a, .navbar-brand, .navbar-text { color: rgb(0, 0, 0); }
+        .toggle-dark { font-size: 13px; padding: 4px 8px; margin-left: 15px; }
+        .container { margin-top: 30px; }
+        .card-title { background: #fcfcfc; color: #633303; padding: 10px 10px; border-radius: 50px; }
+        .precio-tag { background: #fdfdfd; color: rgb(0, 0, 0); padding: 4px 50px; border-radius: 50px; font-weight: bold; }
+        .btn-custom { background: #a7611b; color: white; border: none; }
+        .btn-custom:hover { background: #0b7dda; color: white; }
+        .catalog-titulo { font-size: 2rem; font-weight: bold; margin-bottom: 20px; color: #222; text-align: center; }
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            padding: 2px 7px;
+            border-radius: 50%;
+            background-color: red;
+            color: white;
+            font-size: 0.75rem;
+            line-height: 1;
+        }
+        .dark-mode { background-color: #121212; color: #f5f5f5; }
+        .dark-mode .catalog-titulo { color: #f5f5f5; }
+        .dark-mode .card { background-color: #1e1e1e; color: #f5f5f5; }
+        .dark-mode .card-title { background: #333; color: #ffc107; }
+        .dark-mode .precio-tag { background: #333; color: #f5f5f5; }
+    </style>
+</head>
+<body>
+<div id="top"></div>
+
+<nav class="navbar navbar-expand-lg position-relative">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="Libre&Rico.html">
+            <img src="Fotos Pag/Logo for a gluten-fr.png " alt="Logo" width="85">
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
+            <ul class="navbar-nav text-center">
+                <li class="nav-item"><a class="nav-link" href="Libre&Rico.html"> Inicio</a></li> 
+                <li class="nav-item"><a class="nav-link" href="catalogo.html">Catálogo</a></li>
+                <li class="nav-item"><a class="nav-link" href="catalogonuevos.html">Productos Nuevos</a></li>
+                <li class="nav-item"><a class="nav-link" href="catalogooferta.html">Productos en Oferta</a></li>
+            </ul>
+        </div>
+
+        <div class="d-flex align-items-center ms-auto">
+            <button class="btn btn-light btn-sm me-2 toggle-dark" onclick="toggleTheme()">🌓</button>
+            
+            <button class="btn btn-warning btn-sm me-2 position-relative" data-bs-toggle="modal" data-bs-target="#cartModal" onclick="renderCart()">
+                🛒
+                <span id="cart-count" class="cart-badge d-none">0</span>
+            </button>
+            
+            <span id="session-info" class="navbar-text me-2 d-none"></span> 
+            <button id="login-button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#loginModal">Iniciar Sesión / Registrar</button>
+            <button id="logout-button" class="btn btn-danger btn-sm d-none" onclick="logout()">Cerrar Sesión</button>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="catalog-titulo">🆕 Productos Nuevos 🆕</div>
+    <div class="row" id="nuevos-lista"></div>
+</div>
+
+<div class="modal fade" id="cartModal" tabindex="-1" aria-labelledby="cartModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cartModalLabel">🛒 Tu Carrito de Compras</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div id="cart-items-container">
+                    </div>
+                <hr>
+                <div class="d-flex justify-content-between fw-bold">
+                    <span>Total:</span>
+                    <span id="cart-total">$0</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" onclick="clearCart()">Vaciar Carrito</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Seguir Comprando</button>
+                <button type="button" class="btn btn-success" onclick="window.location.href='checkout.html'" data-bs-dismiss="modal">Finalizar Compra</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="loginModalLabel">Iniciar Sesión o Registrar</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <ul class="nav nav-tabs mb-3">
+            <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tabLogin">Iniciar Sesión</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tabRegistro">Registrar</a></li>
+          </ul>
+
+          <div class="tab-content">
+            <div class="tab-pane fade show active" id="tabLogin">
+              <form id="loginForm">
+                <div class="mb-3">
+                  <label class="form-label">Usuario o Email:</label>
+                  <input type="text" class="form-control" id="usuarioLogin" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Contraseña:</label>
+                  <input type="password" class="form-control" id="claveLogin" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 mb-2">Iniciar Sesión</button>
+              </form>
+              <p class="text-center text-muted">O iniciar con:</p>
+              <button class="btn social-btn btn-google" onclick="handleSocialLogin('Google')"><i class="fab fa-google social-icon"></i>Google</button>
+              <button class="btn social-btn btn-facebook" onclick="handleSocialLogin('Facebook')"><i class="fab fa-facebook-f social-icon"></i>Facebook</button>
+              <button class="btn social-btn btn-twitter" onclick="handleSocialLogin('X/Twitter')"><i class="fab fa-twitter social-icon"></i>X/Twitter</button>
+            </div>
+
+            <div class="tab-pane fade" id="tabRegistro">
+              <form id="registroForm">
+                <div class="mb-3">
+                  <label class="form-label">Correo Electrónico:</label>
+                  <input type="email" class="form-control" id="emailRegistro" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Contraseña:</label>
+                  <input type="password" class="form-control" id="claveRegistro" required minlength="8">
+                </div>
+                <button type="submit" class="btn btn-success w-100">Registrar Usuario</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>
+<script>
+
+let cart = JSON.parse(localStorage.getItem('shoppingCart')) || [];
+
+function saveCart() { 
+    localStorage.setItem('shoppingCart', JSON.stringify(cart));
+    updateCartCount(); 
+}
+
+function updateCartCount() {
+    const countElement = document.getElementById('cart-count');
+    
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+    countElement.textContent = totalItems;
+
+    if (totalItems > 0) {
+        countElement.classList.remove('d-none'); 
+    } else {
+        countElement.classList.add('d-none'); 
+    }
+}
+
+function addToCart(product) {
+    const userEmail = localStorage.getItem('userEmail');
+    
+    if (!userEmail) {
+        alert('❌ Por favor, inicia sesión para poder agregar productos al carrito.');
+        
+        const loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+        loginModal.show();
+        return; 
+    }
+
+    const existingItem = cart.find(item => item.id === product.id);
+    if (existingItem) {
+        existingItem.quantity += 1;
+    } else {
+        cart.push({ ...product, quantity: 1 });
+    }
+    saveCart();
+    alert(`✅ ${product.name} agregado al carrito.`);
+}
+
+function clearCart() {
+    cart = [];
+    saveCart(); 
+    renderCart(); 
+    alert('🗑️ El carrito ha sido vaciado.');
+}
+
+function renderCart() {
+    const container = document.getElementById('cart-items-container');
+    const totalElement = document.getElementById('cart-total');
+    let total = 0;
+    let html = '';
+
+    if (cart.length === 0) {
+        container.innerHTML = '<p class="text-center text-muted">Tu carrito está vacío.</p>';
+        totalElement.textContent = `$0`;
+        return;
+    }
+
+    cart.forEach(item => {
+        const itemTotal = item.price * item.quantity;
+        total += itemTotal;
+        html += `
+            <div class="d-flex align-items-center mb-3 border-bottom pb-2">
+                <img src="${item.img}" alt="${item.name}" style="width: 50px; height: 50px; object-fit: cover;" class="me-3 rounded">
+                <div class="flex-grow-1">
+                    <h6 class="mb-0">${item.name}</h6>
+                    <small class="text-muted">$${item.price.toLocaleString('es-CL')} x ${item.quantity}</small>
+                </div>
+                <span class="fw-bold">$${itemTotal.toLocaleString('es-CL')}</span>
+            </div>
+        `;
+    });
+
+    container.innerHTML = html;
+    totalElement.textContent = `$${total.toLocaleString('es-CL')}`;
+}
+
+function toggleTheme(){
+    document.body.classList.toggle('dark-mode');
+}
+
+function updateNavbar(userEmail = null) {
+    const sessionInfo = document.getElementById('session-info');
+    const loginButton = document.getElementById('login-button');
+    const logoutButton = document.getElementById('logout-button');
+    const isAdmin = localStorage.getItem('isAdmin'); 
+
+    if (isAdmin === 'true') {
+        sessionInfo.textContent = `Hola, Administrador`;
+        sessionInfo.classList.remove('d-none');
+        loginButton.classList.add('d-none');
+        logoutButton.classList.remove('d-none');
+    } else if (userEmail) {
+        sessionInfo.textContent = `Hola, ${userEmail}`;
+        sessionInfo.classList.remove('d-none');
+        loginButton.classList.add('d-none');
+        logoutButton.classList.remove('d-none');
+    } else {
+        sessionInfo.classList.add('d-none');
+        loginButton.classList.remove('d-none');
+        logoutButton.classList.add('d-none');
+    }
+}
+
+function logout() {
+    localStorage.removeItem('userEmail');
+    localStorage.removeItem('isAdmin'); 
+ 
+    cart = [];
+    saveCart(); 
+
+    alert('Sesión cerrada.');
+    updateNavbar(null);
+    window.location.href = 'Libre&Rico.html'; 
+}
+
+function handleLoginAttempt(event) {
+    event.preventDefault(); 
+
+    const form = event.target;
+    const isLogin = form.id === 'loginForm';
+
+    const adminUser = "administrador-2025@gmail.com"; 
+    const adminPass = "2025admin"; 
+
+    let email = "";
+    let password = "";
+
+    if (isLogin) {
+        email = document.getElementById('usuarioLogin').value;
+        password = document.getElementById('claveLogin').value;
+    } else {
+        email = document.getElementById('emailRegistro').value;
+        password = document.getElementById('claveRegistro').value;
+    }
+
+    const modal = bootstrap.Modal.getInstance(document.getElementById('loginModal'));
+
+    if (email === adminUser && password === adminPass) {
+        localStorage.setItem('userEmail', email);
+        localStorage.setItem('isAdmin', 'true');
+        modal?.hide();
+        alert(`🎉 Acceso como administrador concedido. Redirigiendo a panel.`);
+        window.location.href = 'admin.html'; 
+    } 
+   
+    else {
+        localStorage.setItem('userEmail', email);
+        localStorage.setItem('isAdmin', 'false');
+        updateNavbar(email);
+        modal?.hide();
+        alert(isLogin ? `¡Bienvenido/a, ${email}!` : `✅ ¡Registro exitoso! Bienvenido/a, ${email}!`);
+    }
+}
+
+document.querySelector('#loginForm')?.addEventListener('submit', handleLoginAttempt);
+document.querySelector('#registroForm')?.addEventListener('submit', handleLoginAttempt);
+
+function handleSocialLogin(platform) {
+    const simulatedEmail = `usuario_social_${platform.toLowerCase().split('/')[0]}@libre-rico.cl`;
+    localStorage.setItem('userEmail', simulatedEmail);
+    localStorage.setItem('isAdmin', 'false');
+    updateNavbar(simulatedEmail);
+    const modal = bootstrap.Modal.getInstance(document.getElementById('loginModal'));
+    modal?.hide();
+    alert(`¡Bienvenido/a, ${simulatedEmail}!`);
+}
+
+const nuevos = [
+    {id: 701, nombre:"Galletas integrales de avena",precio:1600,desc:"Crujientes y saludables, hechas con avena natural.",img:"Fotos Pag/galletas avena.jpg"},
+    {id: 702, nombre:"Yogur vegetal de coco",precio:2200,desc:"Libre de lactosa y con un sabor suave a coco.",img:"Fotos Pag/coco you.png"},
+    {id: 703, nombre:"Mermelada artesanal de frutilla",precio:1900,desc:"Hecha con fruta natural y endulzada con stevia.",img:"Fotos Pag/mermelada-frutilla-frasco.jpg"},
+    {id: 704, nombre:"Granola premium con miel",precio:2500,desc:"Rica en fibra y perfecta para tus desayunos.",img:"Fotos Pag/miel grano.jpg"},
+    {id: 705, nombre:"Pan pita integral",precio:1200,desc:"Ideal para wraps o acompañamientos saludables.",img:"Fotos Pag/pan pita.png"},
+    {id: 706, nombre:"Barra energética natural",precio:1100,desc:"Con frutos secos, avena y miel natural.",img:"Fotos Pag/barra.jpg"},
+    {id: 707, nombre:"Aceite de oliva extra virgen",precio:3900,desc:"Prensado en frío, 100% natural.",img:"Fotos Pag/virgen.jpg"},
+    {id: 708, nombre:"Salsa de tomate orgánica",precio:1800,desc:"Sin preservantes ni colorantes artificiales.",img:"Fotos Pag/Tomate.jpg"},
+    {id: 709, nombre:"Té Verde con Moringa Jengibre y Limón",precio:1300,desc:"Refrescante e ideal para fortalecer el sistema inmune.",img:"Fotos Pag/te.png"},
+];
+
+const lista = document.getElementById('nuevos-lista');
+
+function renderNewProducts() {
+    lista.innerHTML = '';
+    nuevos.forEach(p => {
+        const productId = p.id; 
+        const productName = p.nombre.replace(/'/g, "\\'"); 
+
+        lista.innerHTML += `
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="card p-3 h-100 text-center shadow-sm">
+                    <img src="${p.img}" class="card-img-top mb-2" style="max-height:150px;object-fit:contain;">
+                    <div class="card-title">${p.nombre}</div>
+                    <div class="precio-tag">$${p.precio.toLocaleString('es-CL')} CLP</div>
+                    <p>${p.desc}</p>
+                    <button class="btn btn-custom w-100" onclick="addToCart({id: ${productId}, name: '${productName}', price: ${p.precio}, img: '${p.img}'})">Agregar al carro</button>
+                </div>
+            </div>`;
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    renderNewProducts(); 
+
+    const storedEmail = localStorage.getItem('userEmail');
+    if (storedEmail) {
+        updateNavbar(storedEmail);
+    } else {
+        updateNavbar(null);
+    }
+
+    updateCartCount(); 
+});
+</script>
+
+</body>
+</html>

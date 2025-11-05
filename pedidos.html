@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Pedidos - Libre & Rico</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        body { background-color: #f8f9fa; }
+        .container { margin-top: 50px; }
+        .order-card { border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .order-status-badge { font-size: 0.8em; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card order-card bg-white p-4">
+        <h1 class="h4 mb-4">📦 Mis Pedidos</h1>
+        <p class="text-muted">Aquí puedes ver el historial y estado de tus compras.</p>
+        
+        <div id="orders-list" class="list-group">
+            </div>
+
+        <div id="no-orders-message" class="text-center text-muted mt-5 d-none">
+            <p>Aún no tienes pedidos realizados.</p>
+            <a href="catalogo.html" class="btn btn-primary">¡Comienza a comprar!</a>
+        </div>
+    </div>
+</div>
+
+<script>
+  
+    const orders = [
+        {
+            id: 'ORD-001',
+            date: '2025-05-20',
+            total: 24500,
+            status: 'En camino',
+            items: [
+                { name: 'Aceite de oliva extra virgen', quantity: 2, price: 3900 },
+                { name: 'Granola premium con miel', quantity: 1, price: 2500 },
+                { name: 'Pan pita integral', quantity: 3, price: 1200 }
+            ]
+        },
+        {
+            id: 'ORD-002',
+            date: '2025-05-15',
+            total: 8900,
+            status: 'Entregado',
+            items: [
+                { name: 'Yogur vegetal de coco', quantity: 4, price: 2200 },
+                { name: 'Barra energética natural', quantity: 1, price: 100 }
+            ]
+        },
+        {
+            id: 'ORD-003',
+            date: '2025-05-10',
+            total: 10000,
+            status: 'Cancelado',
+            items: [
+                { name: 'Mermelada artesanal de frutilla', quantity: 2, price: 1900 },
+                { name: 'Galletas integrales de avena', quantity: 4, price: 1600 }
+            ]
+        }
+    ];
+
+    function renderOrders() {
+        const ordersList = document.getElementById('orders-list');
+        const noOrdersMessage = document.getElementById('no-orders-message');
+
+        if (orders.length === 0) {
+            noOrdersMessage.classList.remove('d-none');
+            return;
+        }
+
+        orders.forEach(order => {
+            let statusBadge = '';
+            if (order.status === 'En camino') {
+                statusBadge = '<span class="badge bg-warning text-dark order-status-badge">En camino</span>';
+            } else if (order.status === 'Entregado') {
+                statusBadge = '<span class="badge bg-success order-status-badge">Entregado</span>';
+            } else if (order.status === 'Cancelado') {
+                statusBadge = '<span class="badge bg-danger order-status-badge">Cancelado</span>';
+            }
+            
+            const itemsHtml = order.items.map(item => `
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>${item.name} (x${item.quantity})</span>
+                    <span class="text-muted">$${(item.quantity * item.price).toLocaleString('es-CL')}</span>
+                </li>
+            `).join('');
+
+            const orderHtml = `
+                <div class="list-group-item mb-3 order-card">
+                    <div class="d-flex w-100 justify-content-between mb-2">
+                        <h5 class="mb-1">Pedido #${order.id}</h5>
+                        <div>
+                            ${statusBadge}
+                        </div>
+                    </div>
+                    <p class="mb-1"><small class="text-muted">Fecha: ${order.date}</small></p>
+                    <ul class="list-group list-group-flush mt-2">
+                        ${itemsHtml}
+                    </ul>
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold">
+                        <span>Total del Pedido:</span>
+                        <span>$${order.total.toLocaleString('es-CL')} CLP</span>
+                    </div>
+                </div>
+            `;
+            ordersList.innerHTML += orderHtml;
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', renderOrders);
+</script>
+
+</body>
+</html>

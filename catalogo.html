@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <title>Catálogo de alimentos - Libre & Rico</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://kit.fontawesome.com/a2e0b7d4f3.js" crossorigin="anonymous"></script>
+<style>
+body { background: #f8f8f8; color: #080808; font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif; }
+.navbar { background-color: #FFEDC5; }
+.navbar a, .navbar-brand, .navbar-text { color: rgb(0, 0, 0); }
+.toggle-dark { font-size: 13px; padding: 4px 8px; margin-left: 15px; }
+.container { margin-top: 30px; } 
+.categoria-lista li { list-style: none; margin: 5px 0; cursor: pointer; padding: 4px 8px; border-radius: 5px; }
+.categoria-lista li:hover, .category-active { background: #a7611b; color: white; }
+.card-title { background: #fcfcfc; color: #633303; padding: 10px 10px; border-radius: 50px; }
+.precio-tag { background: #fdfdfd; color: rgb(0, 0, 0); padding: 4px 50px; border-radius: 50px; }
+.btn-custom { background: #a7611b; color: white; border: none; }
+.btn-custom:hover { background: #0b7dda; color: white; }
+.catalog-titulo { font-size: 2rem; font-weight: bold; margin-bottom: 20px; color: #222; }
+.categoria-lista { padding: 10px; }
+.search-box {
+  display: flex;
+  align-items: center;
+  background: #f4f4f4;
+  border-radius: 30px;
+  padding: 5px 10px;
+  margin-bottom: 15px;
+}
+.search-box input {
+  border: none;
+  outline: none;
+  background: transparent;
+  flex: 1;
+  padding: 5px 10px;
+}
+.search-box button {
+  background: none;
+  border: none;
+  color: #a7611b;
+  cursor: pointer;
+  font-size: 1.2rem;
+}
+.search-box button:hover {
+  color: #0b7dda;
+}
+.cart-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    padding: 2px 7px;
+    border-radius: 50%;
+    background-color: red;
+    color: white;
+    font-size: 0.75rem;
+    line-height: 1;
+}
+.dark-mode { background-color: #121212; color: #f5f5f5; }
+        .dark-mode .catalog-titulo { color: #f5f5f5; }
+        .dark-mode .card { background-color: #1e1e1e; color: #f5f5f5; }
+        .dark-mode .card-title { background: #333; color: #ffc107; }
+        .dark-mode .precio-tag { background: #333; color: #f5f5f5; }
+</style>
+</head>
+<body> 
+<div id="top"></div>
+
+<nav class="navbar navbar-expand-lg position-relative">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="Libre&Rico.html">
+            <img src="Fotos Pag/Logo for a gluten-fr.png " alt="Logo" width="85"> 
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
+            <ul class="navbar-nav text-center">
+                <li class="nav-item"><a class="nav-link" href="Libre&Rico.html">Inicio</a></li> 
+                <li class="nav-item"><a class="nav-link" href="catalogo.html">Catálogo</a></li>
+                <li class="nav-item"><a class="nav-link" href="catalogonuevos.html">Productos Nuevos</a></li>
+                <li class="nav-item"><a class="nav-link" href="catalogooferta.html">Productos en Oferta</a></li>
+            </ul>
+        </div>
+
+        <div class="d-flex align-items-center ms-auto">
+            <button class="btn btn-light btn-sm me-2 toggle-dark" onclick="toggleTheme()">🌓</button>
+            
+            <button class="btn btn-warning btn-sm me-2 position-relative" data-bs-toggle="modal" data-bs-target="#cartModal" onclick="renderCart()">
+                🛒
+                <span id="cart-count" class="cart-badge d-none">0</span>
+            </button>
+            
+            <span id="session-info" class="navbar-text me-2 d-none"></span> 
+            <button id="login-button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#loginModal">Iniciar Sesión / Registrar</button>
+            <button id="logout-button" class="btn btn-danger btn-sm d-none" onclick="logout()">Cerrar Sesión</button>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="catalog-titulo d-flex justify-content-between align-items-center">
+                <span>Catálogo de alimentos</span>
+            </div>
+
+            <div class="search-box">
+                <input type="text" id="busqueda" placeholder="Buscar producto...">
+                <button id="btnBuscar" title="Buscar">
+                    🔍
+                </button>
+            </div>
+
+            <ul class="categoria-lista" id="categoria-lista">
+                <li class="category-active" data-cat="panaderia">- Panadería</li>
+                <li data-cat="snacks">- Snacks</li>
+                <li data-cat="harinas">- Harinas y Mezclas</li>
+                <li data-cat="bebidas">- Bebidas</li>
+                <li data-cat="postres">- Postres y Dulces</li>
+            </ul>
+        </div>
+
+        <div class="col-md-9">
+            <div class="row" id="product-list"></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="cartModal" tabindex="-1" aria-labelledby="cartModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cartModalLabel">🛒 Tu Carrito de Compras</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div id="cart-items-container">
+                    </div>
+                <hr>
+                <div class="d-flex justify-content-between fw-bold">
+                    <span>Total:</span>
+                    <span id="cart-total">$0</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" onclick="clearCart()">Vaciar Carrito</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Seguir Comprando</button>
+                <button type="button" class="btn btn-success" onclick="window.location.href='checkout.html'" data-bs-dismiss="modal">Finalizar Compra</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="loginModalLabel">Iniciar Sesión o Registrar</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <ul class="nav nav-tabs mb-3">
+            <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tabLogin">Iniciar Sesión</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tabRegistro">Registrar</a></li>
+          </ul>
+
+          <div class="tab-content">
+            <div class="tab-pane fade show active" id="tabLogin">
+              <form id="loginForm">
+                <div class="mb-3">
+                  <label class="form-label">Usuario o Email:</label>
+                  <input type="text" class="form-control" id="usuarioLogin" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Contraseña:</label>
+                  <input type="password" class="form-control" id="claveLogin" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 mb-2">Iniciar Sesión</button>
+              </form>
+              <p class="text-center text-muted">O iniciar con:</p>
+              <button class="btn social-btn btn-google" onclick="handleSocialLogin('Google')"><i class="fab fa-google social-icon"></i>Google</button>
+              <button class="btn social-btn btn-facebook" onclick="handleSocialLogin('Facebook')"><i class="fab fa-facebook-f social-icon"></i>Facebook</button>
+              <button class="btn social-btn btn-twitter" onclick="handleSocialLogin('X/Twitter')"><i class="fab fa-twitter social-icon"></i>X/Twitter</button>
+            </div>
+
+            <div class="tab-pane fade" id="tabRegistro">
+              <form id="registroForm">
+                <div class="mb-3">
+                  <label class="form-label">Correo Electrónico:</label>
+                  <input type="email" class="form-control" id="emailRegistro" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Contraseña:</label>
+                  <input type="password" class="form-control" id="claveRegistro" required minlength="8">
+                </div>
+                <button type="submit" class="btn btn-success w-100">Registrar Usuario</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>
+<script>
+
+let cart = JSON.parse(localStorage.getItem('shoppingCart')) || [];
+
+function saveCart() { 
+    localStorage.setItem('shoppingCart', JSON.stringify(cart));
+    updateCartCount(); 
+}
+
+function updateCartCount() {
+    const countElement = document.getElementById('cart-count');
+    // Calcula la cantidad total de artículos
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+    countElement.textContent = totalItems;
+
+    if (totalItems > 0) {
+        countElement.classList.remove('d-none'); 
+    } else {
+        countElement.classList.add('d-none'); 
+    }
+}
+
+function addToCart(product) {
+    
+    const userEmail = localStorage.getItem('userEmail');
+    
+    if (!userEmail) {
+        alert('❌ Por favor, inicia sesión para poder agregar productos al carrito.');
+        
+        const loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+        loginModal.show();
+        
+        return; 
+    }
+
+    const existingItem = cart.find(item => item.id === product.id);
+    if (existingItem) {
+        existingItem.quantity += 1;
+    } else {
+        cart.push({ ...product, quantity: 1 });
+    }
+    saveCart();
+    alert(`✅ ${product.name} agregado al carrito.`);
+}
+
+function clearCart() {
+    cart = [];
+    saveCart(); 
+    renderCart(); 
+    alert('🗑️ El carrito ha sido vaciado.');
+}
+
+function renderCart() {
+    const container = document.getElementById('cart-items-container');
+    const totalElement = document.getElementById('cart-total');
+    let total = 0;
+    let html = '';
+
+    if (cart.length === 0) {
+        container.innerHTML = '<p class="text-center text-muted">Tu carrito está vacío.</p>';
+        totalElement.textContent = `$0`;
+        return;
+    }
+
+    cart.forEach(item => {
+        const itemTotal = item.price * item.quantity;
+        total += itemTotal;
+        html += `
+            <div class="d-flex align-items-center mb-3 border-bottom pb-2">
+                <img src="${item.img}" alt="${item.name}" style="width: 50px; height: 50px; object-fit: cover;" class="me-3 rounded">
+                <div class="flex-grow-1">
+                    <h6 class="mb-0">${item.name}</h6>
+                    <small class="text-muted">$${item.price.toLocaleString('es-CL')} x ${item.quantity}</small>
+                </div>
+                <span class="fw-bold">$${itemTotal.toLocaleString('es-CL')}</span>
+            </div>
+        `;
+    });
+
+    container.innerHTML = html;
+    totalElement.textContent = `$${total.toLocaleString('es-CL')}`;
+}
+
+function toggleTheme(){
+    document.body.classList.toggle('dark-mode');
+}
+
+function updateNavbar(userEmail = null) {
+    const sessionInfo = document.getElementById('session-info');
+    const loginButton = document.getElementById('login-button');
+    const logoutButton = document.getElementById('logout-button');
+    const isAdmin = localStorage.getItem('isAdmin'); 
+
+    if (isAdmin === 'true') {
+        sessionInfo.textContent = `Hola, Administrador`;  
+        sessionInfo.classList.remove('d-none');
+        loginButton.classList.add('d-none');
+        logoutButton.classList.remove('d-none');
+    } else if (userEmail) {
+        sessionInfo.textContent = `Hola, ${userEmail}`;
+        sessionInfo.classList.remove('d-none');
+        loginButton.classList.add('d-none');
+        logoutButton.classList.remove('d-none');
+    } else {
+        sessionInfo.classList.add('d-none');
+        loginButton.classList.remove('d-none');
+        logoutButton.classList.add('d-none');
+    }
+}
+
+function logout() {
+    localStorage.removeItem('userEmail');
+    localStorage.removeItem('isAdmin'); 
+   
+    cart = [];
+    saveCart(); 
+
+    alert('Sesión cerrada.');
+    updateNavbar(null);
+    window.location.href = 'Libre&Rico.html'; 
+}
+
+function handleLoginAttempt(event) {
+    event.preventDefault(); 
+
+    const form = event.target;
+    const isLogin = form.id === 'loginForm';
+
+    const adminUser = "administrador-2025@gmail.com"; 
+    const adminPass = "2025admin"; 
+
+    let email = "";
+    let password = "";
+
+    if (isLogin) {
+        email = document.getElementById('usuarioLogin').value;
+        password = document.getElementById('claveLogin').value;
+    } else {
+        email = document.getElementById('emailRegistro').value;
+        password = document.getElementById('claveRegistro').value;
+    }
+
+    const modal = bootstrap.Modal.getInstance(document.getElementById('loginModal'));
+
+    if (email === adminUser && password === adminPass) {
+        localStorage.setItem('userEmail', email);
+        localStorage.setItem('isAdmin', 'true');
+        modal?.hide();
+        alert(`🎉 Acceso como administrador concedido. Redirigiendo a panel.`);
+        window.location.href = 'admin.html'; 
+    } 
+  
+    else {
+        localStorage.setItem('userEmail', email);
+        localStorage.setItem('isAdmin', 'false');
+        updateNavbar(email);
+        modal?.hide();
+        alert(isLogin ? `¡Bienvenido/a, ${email}!` : `✅ ¡Registro exitoso! Bienvenido/a, ${email}!`);
+    }
+}
+
+document.querySelector('#loginForm')?.addEventListener('submit', handleLoginAttempt);
+document.querySelector('#registroForm')?.addEventListener('submit', handleLoginAttempt);
+
+function handleSocialLogin(platform) {
+    const simulatedEmail = `usuario_social_${platform.toLowerCase().split('/')[0]}@libre-rico.cl`;
+    localStorage.setItem('userEmail', simulatedEmail);
+    localStorage.setItem('isAdmin', 'false');
+    updateNavbar(simulatedEmail);
+    const modal = bootstrap.Modal.getInstance(document.getElementById('loginModal'));
+    modal?.hide();
+    alert(`¡Bienvenido/a, ${simulatedEmail}!`);
+}
+
+const productos = {
+    panaderia: [
+        {id: 201, nombre:"Pan de molde blanco sin gluten marca Dilici",precio:4990,desc:"Pan de molde blanco hecho con harina de arroz, maíz y mandioca.",img:"Fotos Pag/Pan de molde blanco.png"},
+        {id: 202, nombre:"Baguette sin gluten marca Dilici",precio:2200,desc:"Pan Baguette Blanco Sin Glúten Vegano perfecto para hacer sandwiches   ",img:"Fotos Pag/Baguette sin.jpeg"},
+        {id: 203, nombre:"Masa para pizza sin gluten",precio:1800,desc:"Ideal para hacer pizzas caseras y disfrutar libremente ",img:"Fotos Pag/Masa pizza.jpg"},
+        {id: 204, nombre:"Pan de molde Noir",precio:2700,desc:"Pan de molde noir echo con algarroba, chía y linaza 100% vegano",img:"Fotos Pag/MOLDE NOIR.png"},
+        {id: 205, nombre:"Focaccia",precio:2000,desc:"producto horneado elaborado con una masa simple de harina, aceite y agua, excelente reemplazo del pan",img:"Fotos Pag/focaccia-sin-gluten.jpg"},
+        {id: 206, nombre:"Pan de centeno",precio:2400,desc:"elaborado con harina de centeno, lo que le da un color oscuro, textura densa y un sabor más amargo o terroso que el pan de trigo",img:"Fotos Pag/centeno.jpg"},
+        {id: 207, nombre:"Mini baguette",precio:1100,desc:"Mini pan bagguette individuales y prácticas para sandwiches",img:"Fotos Pag/mini-baguette.png"},
+        {id: 208, nombre:"Pan de avena",precio:2100,desc:"Aporta fibra a tu desayuno. alto contenido de fibra y nutrientes beneficiosos como magnesio, vitamina B1, hierro y zinc",img:"Fotos Pag/pan avena.jpg"}
+    ],
+    snacks: [
+        {id: 301, nombre:"Mix frutos secos",precio:1300,desc:"Rico en energía y sabor.",img:"Fotos Pag/seco.jpg"},
+        {id: 302, nombre:"Chips de plátano",precio:1200,desc:"Alternativa crujiente.",img:"Fotos Pag/platano.jpeg"},
+        {id: 303, nombre:"Baked Veggie Chips",precio:800,desc:"Chips Horneadas de betarraga, camotem zanahoria, entre otros.",img:"Fotos Pag/papas veggie.jpg"},
+        {id: 304, nombre:"Galletas de arroz",precio:600,desc:"Ligeras y crujientes.",img:"Fotos Pag/galletas arroz.jpg"},
+        {id: 305, nombre:"Pop Corn",precio:1500,desc:"Palomitas echas solamente de mais y aceite vegetal",img:"Fotos Pag/pop.jpg"},
+    ],
+    harinas: [
+        {id: 401, nombre:"Harina de arroz",precio:1500,desc:"Polvo fino de arroz molido.",img:"Fotos Pag/harina-de-arroz.png"},
+        {id: 402, nombre:"Harina de almendra",precio:2000,desc:"Fina y sin gluten.",img:"Fotos Pag/harina-de-almendras.jpg"},
+        {id: 403, nombre:"Harina de coco",precio:1800,desc:"Baja en carbohidratos.",img:"Fotos Pag/coco harina.jpg"},
+        {id: 404, nombre:"Mezcla para repostería",precio:2500,desc:"Ideal para tortas y muffins.",img:"Fotos Pag/reposte.png"},
+    ],
+    bebidas: [
+        {id: 501, nombre:"Jugo natural de sandia",precio:900,desc:"Frutilla recién exprimida.",img:"Fotos Pag/sandia.jpg"},
+        {id: 502, nombre:"Café orgánico",precio:1800,desc:"Sabor intenso.",img:"Fotos Pag/cafe.jpg"},
+        {id: 503, nombre:"Té verde",precio:1200,desc:"Antioxidante natural.",img:"Fotos Pag/te verde.png"},
+        {id: 504, nombre:"Leche de almendra",precio:2500,desc:"Bebida vegetal sin lactosa.",img:"Fotos Pag/leche alme.png"},
+        {id: 505, nombre:"Agua de coco",precio:2000,desc:"Hidratación natural.",img:"Fotos Pag/agua coco.jpg"},
+        {id: 506, nombre:"Bebida de avena",precio:2200,desc:"Alternativa saludable a la leche.",img:"Fotos Pag/leche avena.jpg"},
+        {id: 507, nombre:"Smoothie de frutas",precio:3000,desc:"Mezcla de frutas frescas.",img:"Fotos Pag/frutas.jpg"},
+    ],
+    postres: [
+        {id: 601, nombre:"Brownie",precio:2000,desc:"Dulce, húmedo y chocolatoso.",img:"Fotos Pag/brownie.jpg"},
+        {id: 602, nombre:"Helado de Cheesecake",precio:3000,desc:"Con base de galleta.",img:"Fotos Pag/chessecake.jpg"},
+        {id: 603, nombre:"Helado artesanal",precio:2500,desc:"Variedad de sabores.",img:"Fotos Pag/helados-vegano.jpg"},
+        {id: 604, nombre:"Tarta de frutas",precio:2800,desc:"Fresca y colorida.",img:"Fotos Pag/tarta.jpg"},
+        {id: 605, nombre:"Galletas de chocolate",precio:1500,desc:"Crujientes y dulces.",img:"Fotos Pag/galletas chocolate.jpg"},
+    ]
+};
+
+const lista = document.getElementById('product-list');
+const inputBusqueda = document.getElementById('busqueda');
+
+function createProductCardHtml(p) {
+    const productName = p.nombre.replace(/'/g, "\\'"); 
+    const productId = p.id;
+    
+    return `
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+            <div class="card p-3 h-100">
+                <img src="${p.img}" class="card-img-top mb-2" style="max-height:150px;object-fit:contain;">
+                <div class="card-title">${p.nombre}</div>
+                <div class="precio-tag">$${p.precio.toLocaleString('es-CL')} clp</div>
+                <p>${p.desc}</p>
+                <button class="btn btn-custom w-100" onclick="addToCart({id: ${productId}, name: '${productName}', price: ${p.precio}, img: '${p.img}'})">Agregar al carro</button>
+            </div>
+        </div>`;
+}
+
+function mostrar(cat){
+    lista.innerHTML='';
+    productos[cat].forEach(p=>{
+        lista.innerHTML += createProductCardHtml(p);
+    });
+}
+
+function buscarProductos(){
+    const texto = inputBusqueda.value.toLowerCase().trim();
+    if(!texto){ 
+        const activo = document.querySelector('.category-active')?.dataset.cat || 'panaderia';
+        mostrar(activo);
+        return;
+    }
+    lista.innerHTML = '';
+    let encontrados = [];
+    for (const cat in productos){
+        encontrados.push(...productos[cat].filter(p => 
+            p.nombre.toLowerCase().includes(texto) || p.desc.toLowerCase().includes(texto)
+        ));
+    }
+    if(encontrados.length === 0){
+        lista.innerHTML = `<p class="text-center mt-4">No se encontraron productos para "<b>${texto}</b>".</p>`;
+    } else {
+        encontrados.forEach(p=>{
+            lista.innerHTML += createProductCardHtml(p);
+        });
+    }
+}
+
+document.querySelectorAll('#categoria-lista li').forEach(li=>{
+    li.addEventListener('click',()=>{
+        document.querySelectorAll('#categoria-lista li').forEach(x=>x.classList.remove('category-active'));
+        li.classList.add('category-active');
+        mostrar(li.dataset.cat);
+        inputBusqueda.value = '';
+    });
+});
+
+document.getElementById('btnBuscar').addEventListener('click', buscarProductos);
+inputBusqueda.addEventListener('keyup', e=>{ if(e.key === 'Enter') buscarProductos(); });
+
+document.addEventListener('DOMContentLoaded', () => {
+    mostrar('panaderia'); 
+
+    const storedEmail = localStorage.getItem('userEmail');
+    if (storedEmail) {
+        updateNavbar(storedEmail);
+    } else {
+        updateNavbar(null);
+    }
+    
+    updateCartCount(); 
+});
+</script>
+
+</body>
+</html>
